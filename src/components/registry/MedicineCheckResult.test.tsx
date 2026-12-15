@@ -380,4 +380,52 @@ describe("MedicineCheckResult and substance links", () => {
     // The names stay one comma-separated line, like before they were links.
     expect(first.parentElement?.textContent).toBe("Atorvastatinum calcicum, Łącznik + 1, -");
   });
+
+  describe("search wider", () => {
+    const WIDER_ALL = "Szukaj leków zawierających jego substancje";
+    const WIDER_ANY = "Szukaj leków z choć jedną wspólną substancją";
+
+    it("offers the next level on „Nie masz tego leku” and switches to it, keeping focus in the result", async () => {
+      stubFetch(() => reply(response([])));
+      const onLevelChange = vi.fn();
+      render(<MedicineCheckResult productId={1} level="exact" onLevelChange={onLevelChange} />);
+
+      const button = await screen.findByRole("button", { name: WIDER_ALL });
+      fireEvent.click(button);
+
+      expect(onLevelChange).toHaveBeenCalledWith("all");
+      expect(document.activeElement).not.toBe(document.body);
+    });
+
+    it("offers the loosest level from „all”", async () => {
+      stubFetch(() => reply(response([], true, "all")));
+      render(<MedicineCheckResult productId={1} level="all" onLevelChange={vi.fn()} />);
+
+      expect(await screen.findByRole("button", { name: WIDER_ANY })).toBeTruthy();
+    });
+
+    it("offers nothing on the loosest level", async () => {
+      stubFetch(() => reply(response([], true, "any")));
+      render(<MedicineCheckResult productId={1} level="any" onLevelChange={vi.fn()} />);
+
+      expect(await screen.findByText(NOT_OWNED, VISIBLE)).toBeTruthy();
+      expect(screen.queryByRole("button", { name: /Szukaj leków/ })).toBeNull();
+    });
+
+    it("offers nothing when the registry lists no substances to compare", async () => {
+      stubFetch(() => reply(response([], false)));
+      render(<MedicineCheckResult productId={1} level="exact" onLevelChange={vi.fn()} />);
+
+      expect(await screen.findByText(NOT_OWNED, VISIBLE)).toBeTruthy();
+      expect(screen.queryByRole("button", { name: /Szukaj leków/ })).toBeNull();
+    });
+
+    it("offers nothing when the kit already holds the medicine", async () => {
+      stubFetch(() => reply(response([item("variant")])));
+      render(<MedicineCheckResult productId={1} level="exact" onLevelChange={vi.fn()} />);
+
+      expect(await screen.findByText(/Masz ten lek/, VISIBLE)).toBeTruthy();
+      expect(screen.queryByRole("button", { name: /Szukaj leków/ })).toBeNull();
+    });
+  });
 });

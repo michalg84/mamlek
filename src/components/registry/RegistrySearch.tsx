@@ -100,7 +100,7 @@ function MatchLevelSwitch({ level, onChange }: { level: MatchLevel; onChange: (l
   return (
     <div className="min-w-0 space-y-2">
       <p id={legendId} className="text-foreground text-sm font-medium">
-        Dopasowanie składu
+        Co uznać za „mam to”?
       </p>
       <RadioGroup
         aria-labelledby={legendId}
@@ -113,11 +113,21 @@ function MatchLevelSwitch({ level, onChange }: { level: MatchLevel; onChange: (l
         className="gap-2"
       >
         {MATCH_LEVELS.map((value) => (
-          <div key={value} className="flex min-w-0 items-center gap-2">
-            <RadioGroupItem id={`${idPrefix}-${value}`} value={value} />
-            <Label htmlFor={`${idPrefix}-${value}`} className="font-normal break-words">
-              {MATCH_LEVEL_TEXTS[value].label}
-            </Label>
+          <div key={value} className="flex min-w-0 items-start gap-2">
+            <RadioGroupItem
+              id={`${idPrefix}-${value}`}
+              value={value}
+              aria-describedby={`${idPrefix}-${value}-hint`}
+              className="mt-0.5"
+            />
+            <div className="min-w-0">
+              <Label htmlFor={`${idPrefix}-${value}`} className="font-normal break-words">
+                {MATCH_LEVEL_TEXTS[value].label}
+              </Label>
+              <p id={`${idPrefix}-${value}-hint`} className="text-muted-foreground text-xs break-words">
+                {MATCH_LEVEL_TEXTS[value].hint}
+              </p>
+            </div>
           </div>
         ))}
       </RadioGroup>
@@ -262,24 +272,31 @@ export default function RegistrySearch({ version, initialVariantId = null, initi
         }}
         onEdit={handleEdit}
       />
-      <MatchLevelSwitch level={level} onChange={setLevel} />
-      {/* Only the name or the count is announced; the card itself is read when the user moves to it. The verdict is
-          announced by MedicineCheckResult once the check answers. */}
-      <p role="status" aria-live="polite" className="sr-only">
-        {announcement}
-      </p>
-      {selected && shown && (
+      {/* The answer comes right under the field; the registry card is reference and follows the settings. */}
+      {selected && (
         <div className="min-w-0 space-y-4">
-          <VariantCard variant={shown} withdrawn={selected.withdrawn} />
+          <MedicineCheckResult
+            key={selected.id}
+            productId={selected.id}
+            level={level}
+            onSearched={setSearched}
+            onLevelChange={setLevel}
+          />
           <a
             href={addToKitHref(selected.id)}
             className={cn(buttonVariants({ variant: "outline" }), "min-h-11 w-full whitespace-normal")}
           >
             Dodaj do apteczki
           </a>
-          <MedicineCheckResult key={selected.id} productId={selected.id} level={level} onSearched={setSearched} />
         </div>
       )}
+      <MatchLevelSwitch level={level} onChange={setLevel} />
+      {/* Only the name or the count is announced; the card itself is read when the user moves to it. The verdict is
+          announced by MedicineCheckResult once the check answers. */}
+      <p role="status" aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
+      {selected && shown && <VariantCard variant={shown} withdrawn={selected.withdrawn} />}
       {substanceMode && nav.substance !== null && (
         <SubstanceVariants
           substance={nav.substance}

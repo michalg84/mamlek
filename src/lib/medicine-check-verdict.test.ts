@@ -367,6 +367,23 @@ describe("checkVerdict and expiry dates", () => {
     expect(verdict.caution).toBe(true);
   });
 
+  it("marks a same-substance name whose packs are all expired when another name is still valid", () => {
+    const valid = dated("substance", VALID);
+    const expired = dated("substance", EXPIRED, { name: "Tulip" });
+    const verdict = checkVerdict(response([valid, expired]), TODAY);
+
+    expect(verdict.kind).toBe("substance");
+    expect(verdict.detail).toBe("Atoris, Tulip (przeterminowany)");
+  });
+
+  it("does not mark a name that has a valid pack next to an expired one", () => {
+    const valid = dated("substance", VALID);
+    const expired = dated("substance", EXPIRED);
+    const verdict = checkVerdict(response([valid, expired]), TODAY);
+
+    expect(verdict.detail).toBe("Atoris");
+  });
+
   it("says when every same-substance pack ends this month or the next", () => {
     const verdict = checkVerdict(
       response([dated("substance", ENDS_NEXT_MONTH), dated("substance", ENDS_THIS_MONTH)]),

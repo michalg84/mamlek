@@ -142,7 +142,17 @@ export function checkVerdict(result: MedicineCheckResponse, today: string): Chec
     };
   }
   if (same.ordered.length > 0) {
-    const names = [...new Set(same.ordered.map((item) => item.name))].join(", ");
+    // A name whose packs are all expired is marked when a valid substitute exists, so the list never offers expired
+    // medicine as a ready one; with no valid pack at all the suffix below says so once.
+    const markExpired = same.valid.length > 0;
+    const names = [...new Set(same.ordered.map((item) => item.name))]
+      .map((name) => {
+        const allExpired = same.ordered
+          .filter((item) => item.name === name)
+          .every((item) => isExpiredPack(item, today));
+        return markExpired && allExpired ? `${name} (przeterminowany)` : name;
+      })
+      .join(", ");
     let suffix = "";
     if (same.valid.length === 0) {
       suffix = " · wszystkie przeterminowane";

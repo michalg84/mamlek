@@ -475,7 +475,7 @@ describe("RegistrySearch", () => {
     }
 
     function levelRadio(name: string) {
-      return within(screen.getByRole("radiogroup", { name: "Dopasowanie składu" })).getByRole("radio", { name });
+      return within(screen.getByRole("radiogroup", { name: "Co uznać za „mam to”?" })).getByRole("radio", { name });
     }
 
     /** A's answer on another level: a kit medicine sharing a substance, so the verdict differs from A_VERDICT. */
@@ -487,9 +487,9 @@ describe("RegistrySearch", () => {
       };
     }
 
-    it("checks on „Ten sam skład” (exact) by default", async () => {
+    it("checks on „Te same substancje” (exact) by default", async () => {
       const screenUnderTest = await openSearch();
-      expect(levelRadio("Ten sam skład").getAttribute("aria-checked")).toBe("true");
+      expect(levelRadio("Te same substancje").getAttribute("aria-checked")).toBe("true");
 
       await screenUnderTest.search("ibuprom");
       screenUnderTest.pick(A_OPTION);
@@ -502,7 +502,7 @@ describe("RegistrySearch", () => {
       await screenUnderTest.search("ibuprom");
       screenUnderTest.pick(A_OPTION);
 
-      fireEvent.click(levelRadio("Zawiera którykolwiek składnik"));
+      fireEvent.click(levelRadio("Ma wspólną substancję"));
       expect(checkLevels(screenUnderTest.checks)).toEqual(["exact", "any"]);
       expect(screen.getByText(LOADING)).toBeTruthy();
 
@@ -524,7 +524,7 @@ describe("RegistrySearch", () => {
       await screenUnderTest.answerCheck(A_ID, A_ANSWER);
       expect(screen.getByText(A_VERDICT, VISIBLE)).toBeTruthy();
 
-      fireEvent.click(levelRadio("Zawiera wszystkie składniki"));
+      fireEvent.click(levelRadio("Zawiera jego substancje"));
 
       expect(screen.queryByText(A_VERDICT, VISIBLE)).toBeNull();
       expect(screen.getByText(LOADING)).toBeTruthy();
@@ -535,13 +535,13 @@ describe("RegistrySearch", () => {
     it("remembers the picked level and uses the stored one for the first check", async () => {
       window.localStorage.setItem(MATCH_LEVEL_STORAGE_KEY, "all");
       const screenUnderTest = await openSearch();
-      expect(levelRadio("Zawiera wszystkie składniki").getAttribute("aria-checked")).toBe("true");
+      expect(levelRadio("Zawiera jego substancje").getAttribute("aria-checked")).toBe("true");
 
       await screenUnderTest.search("ibuprom");
       screenUnderTest.pick(A_OPTION);
       expect(checkLevels(screenUnderTest.checks)).toEqual(["all"]);
 
-      fireEvent.click(levelRadio("Zawiera którykolwiek składnik"));
+      fireEvent.click(levelRadio("Ma wspólną substancję"));
       expect(window.localStorage.getItem(MATCH_LEVEL_STORAGE_KEY)).toBe("any");
     });
 
@@ -553,7 +553,7 @@ describe("RegistrySearch", () => {
         await screenUnderTest.search("ibuprom");
         screenUnderTest.pick(A_OPTION);
 
-        expect(levelRadio("Ten sam skład").getAttribute("aria-checked")).toBe("true");
+        expect(levelRadio("Te same substancje").getAttribute("aria-checked")).toBe("true");
         expect(checkLevels(screenUnderTest.checks)).toEqual(["exact"]);
       },
     );
@@ -572,9 +572,9 @@ describe("RegistrySearch", () => {
       screenUnderTest.pick(A_OPTION);
       expect(checkLevels(screenUnderTest.checks)).toEqual(["exact"]);
 
-      fireEvent.click(levelRadio("Zawiera którykolwiek składnik"));
+      fireEvent.click(levelRadio("Ma wspólną substancję"));
 
-      expect(levelRadio("Zawiera którykolwiek składnik").getAttribute("aria-checked")).toBe("true");
+      expect(levelRadio("Ma wspólną substancję").getAttribute("aria-checked")).toBe("true");
       expect(checkLevels(screenUnderTest.checks)).toEqual(["exact", "any"]);
       // The refusal is logged, not hidden.
       expect(warn).toHaveBeenCalled();
@@ -590,9 +590,9 @@ describe("RegistrySearch", () => {
       await screenUnderTest.search("ibuprom");
       screenUnderTest.pick(A_OPTION);
 
-      fireEvent.click(levelRadio("Zawiera którykolwiek składnik"));
+      fireEvent.click(levelRadio("Ma wspólną substancję"));
 
-      expect(levelRadio("Zawiera którykolwiek składnik").getAttribute("aria-checked")).toBe("true");
+      expect(levelRadio("Ma wspólną substancję").getAttribute("aria-checked")).toBe("true");
       expect(checkLevels(screenUnderTest.checks)).toEqual(["exact", "any"]);
     });
   });

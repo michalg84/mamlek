@@ -1,11 +1,11 @@
-import { useEffect, useId, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { CircleAlert, CircleCheck, CircleMinus, Info, LoaderCircle, type LucideIcon } from "lucide-react";
 import { useMedicineCheck } from "@/components/hooks/useMedicineCheck";
 import { KitItemDetails } from "@/components/kit/KitItemDetails";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { todayIso } from "@/lib/kit-format";
-import { MATCH_LEVEL_TEXTS } from "@/lib/match-level";
+import { MATCH_LEVEL_TEXTS, MATCH_LEVELS } from "@/lib/match-level";
 import { checkVerdict, emptyPacks, expiredPacks, type CheckVerdict } from "@/lib/medicine-check-verdict";
 import type { MatchLevel, MedicineCheckItem, MedicineCheckResponse } from "@/types";
 
@@ -15,6 +15,8 @@ interface MedicineCheckResultProps {
   level: MatchLevel;
   /** Called with the full data of the searched medicine once the check has answered. */
   onSearched?: (searched: MedicineCheckResponse["searched"]) => void;
+  /** Switches the match level; with it, "Nie masz" offers to search wider. */
+  onLevelChange?: (level: MatchLevel) => void;
 }
 
 const UNCOMPARABLE =
@@ -70,10 +72,11 @@ function expiredPacksAnnouncement(count: number) {
 }
 
 /** Result of checking the picked medicine against the kit: verdict, matching kit items, caution and notes. */
-export function MedicineCheckResult({ productId, level, onSearched }: MedicineCheckResultProps) {
+export function MedicineCheckResult({ productId, level, onSearched, onLevelChange }: MedicineCheckResultProps) {
   const { status, result, retry } = useMedicineCheck(productId, level);
   const mainId = useId();
   const extraId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (result) {
@@ -120,6 +123,7 @@ export function MedicineCheckResult({ productId, level, onSearched }: MedicineCh
     const { variants, same } = verdict;
     const { icon: Icon, className } = VERDICT_STYLE[verdict.kind];
     const main = variants.length > 0 ? variants : same;
+    const widerLevel = MATCH_LEVELS[MATCH_LEVELS.indexOf(result.level) + 1] as MatchLevel | undefined;
     // The notes carry the safety caveats, so they are announced together with the verdict.
     announcement = [verdict.title, verdict.detail, verdict.caution && caution, verdict.uncomparable && UNCOMPARABLE]
       .filter(Boolean)
@@ -142,6 +146,20 @@ export function MedicineCheckResult({ productId, level, onSearched }: MedicineCh
             {verdict.detail && <p className="text-sm break-words">{verdict.detail}</p>}
           </div>
         </div>
+        {verdict.kind === "none" && result.comparable && widerLevel && onLevelChange && (
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11 w-full whitespace-normal"
+            onClick={() => {
+              onLevelChange(widerLevel);
+              // The result switches to its loading state and the button unmounts: keep focus inside this block.
+              rootRef.current?.focus();
+            }}
+          >
+            {MATCH_LEVEL_TEXTS[widerLevel].widerAction}
+          </Button>
+        )}
         {verdict.kind === "substance" && <Note>{caution}</Note>}
         {verdict.uncomparable && <Note>{UNCOMPARABLE}</Note>}
         {main.length > 0 && (
@@ -167,7 +185,7 @@ export function MedicineCheckResult({ productId, level, onSearched }: MedicineCh
   }
 
   return (
-    <div className="min-w-0">
+    <div ref={rootRef} tabIndex={-1} className="min-w-0 outline-none">
       {content}
       <p role="status" aria-live="polite" className="sr-only">
         {announcement}
