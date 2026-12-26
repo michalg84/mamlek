@@ -3,7 +3,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const { user } = Astro.locals;
-const linkClass = cn(buttonVariants({ variant: "link" }), "h-auto px-2 py-1");
+const linkClass = cn(buttonVariants({ variant: "link" }), "h-auto px-2 py-1 whitespace-nowrap");
 const onSearch = Astro.url.pathname === "/szukaj";
 const onKit = Astro.url.pathname === "/apteczka" || Astro.url.pathname === "/apteczka/import";
 const onPassword = Astro.url.pathname === "/konto/haslo";
