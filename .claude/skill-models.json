@@ -10,6 +10,10 @@
     "10x-plan-review": { "model": "opus", "effort": "high" },
     "10x-impl-review": { "model": "opus", "effort": "high" },
     "10x-test-plan": { "model": "opus", "effort": "high" },
+    "10x-new-plan": { "model": "opus", "effort": "high" },
+    "10x-new-research": { "model": "opus", "effort": "high" },
+    "10x-repo-map": { "model": "opus", "effort": "high" },
+    "10x-domain-distillation": { "model": "opus", "effort": "high" },
 
     "10x-implement": { "model": "sonnet", "effort": "high" },
     "10x-tdd": { "model": "sonnet", "effort": "high" },
