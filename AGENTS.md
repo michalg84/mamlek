@@ -24,6 +24,7 @@ Setup, scripts, CI and deployment: see `README.md`. Details live next to the cod
 - `createClient()` returns `null` when `SUPABASE_URL` / `SUPABASE_KEY` are unset; every caller must handle it.
 - Never import `src/lib/services/password-check.ts` or its blocklist from a component (server-only). The server checks the password rule before calling Supabase.
 - The `password_change_required` marker is advice, not a security gate (the user can clear it).
+- Password reset: before changing it read `src/AGENTS.md` (never `signOut` on the recovery client after the session move; no `verifyOtp` on `GET`); `supabase/templates/` changes do not reach production by themselves.
 - `@supabase/ssr` ignores `cookieOptions.maxAge` (capped in `setAll`); an access token without `amr` counts as an expired session.
 
 ## Command tripwires
@@ -31,7 +32,7 @@ Setup, scripts, CI and deployment: see `README.md`. Details live next to the cod
 - `npx astro check` — type-check `.astro`/`.ts` files (not in `package.json` scripts; CI runs it after `npx astro sync`).
 - `npm test` — Vitest, no database. Run it after changing a hook or `.claude/settings.json`. Never put test files under `src/pages/` (Astro would build them as routes). Expected values in registry tests are copied by hand from the XML, never produced by the parser under test.
 - `npm run test:db` — local database only (`npx supabase db reset` first). Run after changing the `medicine_check` migration, `src/lib/medicine-check-verdict.ts`, `scripts/registry-import.mjs`, `scripts/lib/rpl-parser.mjs` or the `registry_*` / `kit_items` tables. A new registry migration that does not touch `auth.` or `kit_items`, or one that redefines a function the importer calls, must be added to `REGISTRY_MIGRATIONS` in `tests/db/registry-import-fixtures.ts` (the second case is not enforced by any test).
-- `npm run test:api` — running local server and local database, fixtures imported; one run per 5 minutes (auth rate limit). Run after changing `src/pages/api/kit*`, `src/middleware.ts`, `src/lib/services/kit.ts`, `src/lib/kit-format.ts`, `src/lib/kit-request.ts`, `src/pages/apteczka.astro`, `src/pages/apteczka/import.astro` or the `kit_items` migration.
+- `npm run test:api` — running local server and local database, fixtures imported; one run per 5 minutes (auth rate limit). Run after changing `src/pages/api/kit*`, the password flows in `src/pages/api/auth/`, `src/middleware.ts`, `src/lib/services/kit.ts`, `src/lib/kit-format.ts`, `src/lib/kit-request.ts`, `src/pages/apteczka.astro`, `src/pages/apteczka/import.astro` or the `kit_items` migration.
 - `npm run smoke` — auth-flow test against a running server; needs email confirmation off and registry fixtures imported. Run after dependency upgrades.
 - `npm run registry:import` — writes to `DATABASE_URL`. After changing the import, parser or a `registry_*` migration, verify locally as described in `scripts/AGENTS.md`. In `.github/workflows/registry-import.yml`, don't remove the `keepalive` job and don't give `import` `actions: write`.
 - `npm run roadmap:sync` — run after any change to `context/foundation/roadmap.md`.
