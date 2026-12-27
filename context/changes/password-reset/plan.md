@@ -437,10 +437,10 @@ Brak migracji bazy i zmian w istniejących kontach. Zmienia się konfiguracja lo
 
 - [x] 4.1 PRD nie ma resetu hasła w Non-Goals i ma FR-017
 - [x] 4.2 README i AGENTS.md opisują konfigurację panelu przed merge; `npx prettier --check` dla zmienionych plików przechodzi
-- [ ] 4.3 Checki `ci` i `smoke` na PR są zielone
+- [x] 4.3 Checki `ci` i `smoke` na PR są zielone
 
 #### Manual
 
-- [ ] 4.4 Produkcyjny projekt Supabase skonfigurowany przed merge: SMTP, Site URL, oba szablony, powiadomienie, limity, ważność linku 3600 s, `secure_password_change`
-- [ ] 4.5 Na produkcji reset własnego konta na telefonie działa: mail dochodzi (nie do spamu), link loguje po zapisaniu hasła, przychodzi powiadomienie
-- [ ] 4.6 Na produkcji prośba dla adresu bez konta pokazuje ten sam ekran i nie wysyła maila
+- [x] 4.4 Produkcyjny projekt Supabase skonfigurowany przed merge: SMTP, Site URL, oba szablony, powiadomienie, limity, ważność linku 3600 s, `secure_password_change`
+- [x] 4.5 Na produkcji reset własnego konta na telefonie działa: mail dochodzi (nie do spamu), link loguje po zapisaniu hasła, przychodzi powiadomienie
+- [x] 4.6 Na produkcji prośba dla adresu bez konta pokazuje ten sam ekran i nie wysyła maila
