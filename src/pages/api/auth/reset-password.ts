@@ -101,8 +101,13 @@ export const POST: APIRoute = async (context) => {
   }
 
   // Move the session to the normal cookie. No `signOut` on the recovery client after this: it would revoke that session.
-  const signInFailed = (cause: unknown) => {
+  const signInFailed = async (cause: unknown) => {
     log("Sign-in after the password reset failed", cause);
+    // Another account may be signed in here: the middleware would send it past the sign-in page and its message.
+    const { error } = await supabase.auth.signOut({ scope: "local" });
+    if (error) {
+      log("Sign-out after the failed sign-in failed", error);
+    }
     recovery.expireRecoveryCookies();
     return context.redirect("/auth/signin?error=password_changed_signin_failed");
   };

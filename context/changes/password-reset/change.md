@@ -1,9 +1,9 @@
 ---
 change_id: password-reset
 title: Password reset
-status: implementing
+status: impl_reviewed
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-29
 archived_at: null
 ---
 

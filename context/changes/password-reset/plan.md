@@ -153,7 +153,7 @@ Dwa endpointy, sesja odzyskiwania w osobnym cookie, kody błędów i wyjątek w 
 
 **Contract**:
 
-- Wynik prośby o link: kod błędu tylko wtedy, gdy serwer auth jest nieosiągalny (`status` 0 albo brak → `unknown`) albo przekroczony limit żądań (`over_request_rate_limit`). Wszystko inne, w tym 429 limitu e-maili i 5xx, daje odpowiedź neutralną.
+- Wynik prośby o link: kod błędu tylko wtedy, gdy żądanie nie zostało przyjęte (`status` 0 albo brak, 401 od złego klucza, 502, 503, 520–523, 525–530 → `unknown`) albo przekroczony limit żądań (`over_request_rate_limit`). Wszystko inne, w tym 429 limitu e-maili oraz 500, 504 i 524, daje odpowiedź neutralną. (Zmiana po przeglądzie implementacji, F1; wcześniej wszystkie 5xx były neutralne.)
 - Stan strony resetu z danych: parametr `error`, `token_hash`, wynik odczytu sesji odzyskiwania (użytkownik z e-mailem / brak / awaria). Reguły w tej kolejności: `error=otp_expired` → „link nieważny” (nawet przy ważnym cookie); jest token → formularz z tokenem; ważne cookie → formularz z e-mailem konta; awaria odczytu → „chwilowo niedostępne”, nigdy „link wygasł”; w pozostałych przypadkach „link nieważny”.
 
 #### 3. Prośba o link
