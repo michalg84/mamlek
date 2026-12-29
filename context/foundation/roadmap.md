@@ -3,7 +3,7 @@ project: MamLek
 version: 1
 status: draft
 created: 2026-09-29
-updated: 2026-11-26
+updated: 2026-12-29
 prd_version: 3
 main_goal: market-feedback
 top_blocker: time
@@ -43,12 +43,12 @@ Domowa apteczka w gospodarstwie z trójką dzieci jest szufladą, której zawart
 
 ## At a glance
 
-| ID   | Change ID                | Outcome (user can …)                                                                                 | Prerequisites | PRD refs                                         | Status      |
-| ---- | ------------------------ | ---------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------ | ----------- |
-| S-19 | password-reset           | odzyskać konto po zapomnieniu hasła przez link w e-mailu i ustawić nowe hasło zgodne z regułą z S-18 | —             | MS-01, FR-013, Access Control, Open Question 6   | in-progress |
-| S-21 | off-registry-items       | dodać do apteczki rzecz spoza rejestru (ręcznie lub z CSV) i widzieć ją na liście z oznaczeniem      | —             | MS-03, FR-003, FR-005, FR-009, FR-011, Non-Goals | ready       |
-| S-22 | off-registry-suggestions | dostać wcześniej wpisaną pozycję spoza rejestru jako podpowiedź, z wielkością opakowania             | S-21          | MS-04                                            | proposed    |
-| S-20 | account-deletion         | usunąć swoje konto razem z apteczką po ponownym podaniu hasła                                        | —             | MS-02, Access Control, Open Question 6           | ready       |
+| ID   | Change ID                | Outcome (user can …)                                                                                 | Prerequisites | PRD refs                                         | Status   |
+| ---- | ------------------------ | ---------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------ | -------- |
+| S-19 | password-reset           | odzyskać konto po zapomnieniu hasła przez link w e-mailu i ustawić nowe hasło zgodne z regułą z S-18 | —             | MS-01, FR-013, Access Control, Open Question 6   | done     |
+| S-21 | off-registry-items       | dodać do apteczki rzecz spoza rejestru (ręcznie lub z CSV) i widzieć ją na liście z oznaczeniem      | —             | MS-03, FR-003, FR-005, FR-009, FR-011, Non-Goals | ready    |
+| S-22 | off-registry-suggestions | dostać wcześniej wpisaną pozycję spoza rejestru jako podpowiedź, z wielkością opakowania             | S-21          | MS-04                                            | proposed |
+| S-20 | account-deletion         | usunąć swoje konto razem z apteczką po ponownym podaniu hasła                                        | —             | MS-02, Access Control, Open Question 6           | ready    |
 
 ## Streams
 
@@ -94,7 +94,7 @@ Brak. Zmiana `kit_items` pod pozycje spoza rejestru należy do S-21. Własny SMT
   - Ustawienia produkcji ręcznie w panelu: `site_url`, adresy przekierowań, szablon e-maila po polsku. — Owner: autor. Block: no.
   - Awaria Auth: przy zatrzymanym lokalnym Auth `/auth/reset-password` z sesją odzyskiwania pokazał „Chwilowo niedostępne” dopiero po 60 s (test ręczny fazy 3, 2026-11-26), choć lokalna bramka zapytana bezpośrednio oddała 503 po ok. 5 s; przyczyna i zachowanie na produkcji niesprawdzone, aplikacja nie ma własnego limitu czasu na zapytania do Auth. — Owner: autor. Block: no.
 - **Risk:** Stoi pierwszy, bo odblokowuje użytkownika, a nie wymaga nowej infrastruktury poza ustawieniem poczty. Ryzyka: wyliczanie kont (odpowiedź musi być taka sama dla istniejącego i nieistniejącego adresu), nadużycie jako wysyłka spamu na cudzy adres (limity), link wielokrotnego użytku lub długo ważny (`otp_expiry`). Dotyka ekranów logowania i `/konto/haslo`, więc nie równolegle z innymi zmianami tych plików.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-21: Pozycje spoza rejestru w apteczce
 
@@ -220,3 +220,4 @@ Brak. Zmiana `kit_items` pod pozycje spoza rejestru należy do S-21. Własny SMT
 - **S-15: użytkownik loguje się i zakłada konto na ekranach po polsku, w jasnym motywie i na tokenach reszty aplikacji; błędy Supabase widzi po polsku, karta przeglądarki ma tytuł aplikacji, a baner braku konfiguracji nie odsyła do repozytorium startera.** — Archived 2026-11-19 → `context/archive/2026-11-18-auth-screens-ui/`. Lesson: —.
 - **S-17: użytkownik klika substancję czynną leku — w karcie wybranego leku na `/szukaj`, na liście apteczki i przy wyniku sprawdzenia — i od razu widzi na `/szukaj` leki z tą substancją; z tej listy wybiera lek, widzi jego kartę i wynik sprawdzenia, a przyciskiem „Dodaj do apteczki” przechodzi do formularza dodawania z tym lekiem już wybranym.** — Archived 2026-11-24 → `context/archive/2026-11-19-substance-medicine-links/`. Lesson: —.
 - **S-18: użytkownik zakłada konto z hasłem o co najmniej 12 znakach, spoza listy popularnych haseł i innym niż adres e-mail (bez wymogów składu, zgodnie z NIST SP 800-63B-4 i OWASP ASVS 5.0), a na istniejącym koncie z hasłem słabszym od tej reguły po zalogowaniu musi ustawić nowe hasło, zanim wejdzie do aplikacji; hasło może też zmienić sam, a sesja wygasa po 30 dniach bez użycia i 90 dniach od zalogowania; formularz po polsku mówi, dlaczego hasło odrzucono.** — Archived 2026-11-25 → `context/archive/2026-11-24-password-policy/`. Lesson: —.
+- **S-19: użytkownik, który zapomniał hasła, na ekranie logowania prosi o link na swój adres e-mail, z linku ustawia nowe hasło zgodne z regułą z S-18 (12 znaków, spoza listy popularnych, inne niż e-mail) i wchodzi do aplikacji; odpowiedź na prośbę jest taka sama dla adresu, który ma konto, i dla takiego, który go nie ma; wszystkie teksty po polsku.** — Archived 2026-12-29 → `context/archive/2026-11-26-password-reset/`. Lesson: —.
