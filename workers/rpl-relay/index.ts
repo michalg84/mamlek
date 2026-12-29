@@ -1,4 +1,4 @@
-// Relay for the nightly registry import: the RPL answers GitHub runners with HTTP 500, but serves Cloudflare.
+// Relay for the scheduled registry import: the RPL answers GitHub runners with HTTP 500, but serves Cloudflare.
 // Fixed upstream (not an open proxy), bearer token required, body streamed through (Workers Free: 10 ms CPU).
 
 export const RPL_EXPORT_URL =
