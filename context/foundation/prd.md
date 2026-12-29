@@ -3,7 +3,7 @@ project: "MamLek"
 version: 3
 status: active
 created: 2026-09-24
-updated: 2026-11-26 # v3: reguły z audytu zgodności (context/audits/prd-conformance/2026-11-16.md); v2 w archive/2026-11-16-prd.md; tego samego dnia autor zmienił decyzję o rejestracji: zostaje otwarta; 2026-11-26: reset zapomnianego hasła w zakresie (FR-017, S-19)
+updated: 2026-12-29 # 2026-12-29: import rejestru co drugi dzień; v3: reguły z audytu zgodności (context/audits/prd-conformance/2026-11-16.md); v2 w archive/2026-11-16-prd.md; tego samego dnia autor zmienił decyzję o rejestracji: zostaje otwarta; 2026-11-26: reset zapomnianego hasła w zakresie (FR-017, S-19)
 context_type: greenfield
 product_type: web-app
 target_scale:
@@ -204,7 +204,7 @@ odnosiły się do tych samych identyfikatorów.
   na telefonie obsługującym aktualne wersje wymienionych niżej przeglądarek.
 - Dane rejestru, na których opiera się odpowiedź, nie są starsze niż 7 dni. To cel
   operacyjny, nie gwarancja wymuszana przez aplikację: rejestr jest importowany
-  codziennie, a jego świeżość widać po dacie „Stan rejestru na …” (data stanu
+  co drugi dzień (od 2026-12-29, wcześniej codziennie), a jego świeżość widać po dacie „Stan rejestru na …” (data stanu
   z eksportu RPL) na ekranach `/szukaj` i `/apteczka`. Od 2026-11-18 (S-16)
   aplikacja porównuje tę datę z dzisiejszą (czas polski) i gdy jest starsza niż
   7 dni, wyróżnia ją jako ostrzeżenie „dane mogą być nieaktualne”.

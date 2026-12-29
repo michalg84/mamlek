@@ -10,7 +10,7 @@ export function formatRegistryDate(isoDate: string): string {
   return `${Number(day)}.${month}.${year}`;
 }
 
-// The registry is expected to be refreshed daily; older than this many days means the daily import is not running.
+// The registry is expected to be refreshed every second day; older than this many days means the import is not running.
 export const REGISTRY_MAX_AGE_DAYS = 7;
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
