@@ -1,5 +1,6 @@
 // Roadmap sync: parses context/foundation/roadmap.md into the desired backlog state (milestone + items)
 // and mirrors it one way to GitHub (label, milestone, issues, project board, blocked-by dependencies) through `gh`.
+// Issues of finished items (table status `done`, or listed under "## Done") are closed; none is ever reopened.
 // Zero dependencies on purpose. Preview (reads only, no writes): node scripts/roadmap-sync.mjs --dry-run
 // ROADMAP_PATH env overrides the roadmap file (e.g. a scratch copy): ROADMAP_PATH=/tmp/roadmap.md node scripts/roadmap-sync.mjs --dry-run
 
@@ -31,6 +32,13 @@ function splitRow(line) {
     .replace(/\|$/, "")
     .split("|")
     .map((cell) => cell.trim());
+}
+
+// IDs listed under "## Done". It also keeps the items of earlier milestones, which are no longer in the tables.
+function doneIds(markdown) {
+  if (!/^## Done\s*$/m.test(markdown)) return new Set();
+  const matches = section(markdown, "Done").map((line) => /^- \*\*([A-Z]-\d+):/.exec(line)?.[1]);
+  return new Set(matches.filter(Boolean));
 }
 
 // Returns rows as objects keyed by the requested column names; headers are matched by prefix, not position.
@@ -115,7 +123,11 @@ function parseRoadmap(markdown) {
   });
 
   if (errors.length) throw new RoadmapError(errors.join("\n  "));
-  return { milestone, items };
+  // The table wins over "## Done" for an ID that is in both.
+  const done = doneIds(markdown);
+  for (const item of items) done.delete(item.id);
+  for (const item of items) if (item.status === "done") done.add(item.id);
+  return { milestone, items, done };
 }
 
 function printDesiredState({ milestone, items }) {
@@ -236,7 +248,7 @@ function ensureMilestone(ctx, milestone) {
 
 // Fills ctx.issues: roadmap ID -> { number, id (database id), node_id, state }; number/id/node_id are null for
 // issues that would be created in a dry run. Later steps (board, dependencies) consume this map.
-function ensureIssues(ctx, { milestone, items }, milestoneNumber) {
+function ensureIssues(ctx, { milestone, items, done }, milestoneNumber) {
   const repoPath = `repos/${ctx.repo.owner}/${ctx.repo.name}`;
   const byMarker = new Map();
   // Unfiltered listing: the label-filtered one lags right after writes, which made a quick re-run miss fresh issues
@@ -254,9 +266,11 @@ function ensureIssues(ctx, { milestone, items }, milestoneNumber) {
       ctx.warnings.push(`#${issue.number} duplicates roadmap-id ${id} (kept #${byMarker.get(id).number}) — left alone`);
     } else byMarker.set(id, issue);
   }
+  ctx.byMarker = byMarker;
   const knownIds = new Set(items.map((item) => item.id));
   for (const [id, issue] of byMarker) {
-    if (!knownIds.has(id)) ctx.warnings.push(`#${issue.number} (${id}) is not in roadmap.md — left alone`);
+    if (!knownIds.has(id) && !done.has(id))
+      ctx.warnings.push(`#${issue.number} (${id}) is not in roadmap.md — left alone`);
   }
 
   const milestoneNote = milestoneNumber === null ? ` (in new milestone ${milestone.id})` : "";
@@ -659,6 +673,21 @@ function ensureDependencies(ctx, { items }) {
   }
 }
 
+// Closes the open issue of every finished item, including items of earlier milestones. Runs last, so the board step
+// still sees an item that has just become `done` as open and writes its Status.
+function closeDoneIssues(ctx, { done }) {
+  const repoPath = `repos/${ctx.repo.owner}/${ctx.repo.name}`;
+  for (const id of done) {
+    // ctx.issues also holds the issues created in this run, which the earlier listing lacks.
+    const issue = ctx.issues.get(id) ?? ctx.byMarker.get(id);
+    if (!issue || issue.state !== "open") continue;
+    action(ctx, "close", `issue ${issue.number === null ? `${id} (new issue)` : `#${issue.number} ${id}`}`);
+    if (!ctx.dryRun) {
+      ghWrite("PATCH", `${repoPath}/issues/${issue.number}`, { state: "closed", state_reason: "completed" });
+    }
+  }
+}
+
 function sync(desired, dryRun) {
   const repoInfo = ghJson(["repo", "view", "--json", "owner,name"]);
   const ctx = {
@@ -668,6 +697,7 @@ function sync(desired, dryRun) {
     changes: {},
     warnings: [],
     issues: new Map(),
+    byMarker: new Map(),
   };
   console.log(`${dryRun ? "Dry run — no writes. " : ""}Syncing roadmap to ${ctx.repo.owner}/${ctx.repo.name}\n`);
 
@@ -679,6 +709,8 @@ function sync(desired, dryRun) {
   ensureBoard(ctx, desired);
   startStep(ctx, "Dependencies");
   ensureDependencies(ctx, desired);
+  startStep(ctx, "Closing done issues");
+  closeDoneIssues(ctx, desired);
 
   console.log("");
   for (const [step, count] of Object.entries(ctx.changes)) {

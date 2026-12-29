@@ -212,6 +212,22 @@ Brak. Zmiana `kit_items` pod pozycje spoza rejestru należy do S-21. Własny SMT
 - **Logo i identyfikacja wizualna aplikacji** — Why parked: aplikacja nie ma jeszcze logo; maile resetu i zmiany hasła (S-19) używają tymczasowego, niezatwierdzonego: biały krzyżyk na zaokrąglonym kwadracie w kolorze `--primary` (`#007a78`) i napis „MamLek”, złożone z tabel HTML bez obrazków, w `supabase/templates/`. Przy pracy nad wyglądem strony i logo podmienić je też w obu szablonach i w panelu produkcyjnego projektu Supabase. Kiedyś, bez terminu.
 - **Własna domena i Resend jako nadawca e-maili** — Why parked: aplikacja nie ma domeny, a Resend bez zweryfikowanej domeny wysyła tylko na adres właściciela konta; dziś maile resetu idą przez SMTP Gmaila ustawiony ręcznie w panelu Supabase (decyzja autora, S-19). Wrócić, gdy pojawi się domena. Kiedyś, bez terminu.
 
+## Dług techniczny i do przemyślenia
+
+Sprawy spoza bieżącego kamienia milowego: nie mają ID ani statusu i nie wpływają na „Done when”. Pozycją roadmapy stają się dopiero przez `/10x-roadmap`. Rzeczy już zapisanych w `## Parked` i `## Open Roadmap Questions` sekcja nie powtarza. Przy ponownym generowaniu roadmapy trzeba ją przenieść ręcznie, bo szablon `/10x-roadmap` jej nie zawiera.
+
+### Dług techniczny
+
+- **Zmiany w pośredniku rejestru wdraża się ręcznie** — obecna wersja workera `mamlek-rpl-relay` jest wdrożona i działa, ale CI go nie wdraża: kolejna zmiana w `workers/rpl-relay/` po merge do `main` nie zadziała, dopóki ktoś nie wdroży jej poleceniem z README. Podjąć przy następnej zmianie pośrednika. Źródło: S-23.
+- **Migracja zmieniająca funkcję importera bez strażnika** — migrację, która redefiniuje funkcję wywoływaną przez import rejestru, trzeba ręcznie dopisać do listy `REGISTRY_MIGRATIONS` w testach bazy; żaden test tego nie pilnuje, więc po przeoczeniu testy importera przechodzą na starej definicji. Podjąć przy następnej takiej migracji. Źródło: `tests/AGENTS.md`.
+- **Brak testów mutacyjnych** (celowo psują kod, żeby sprawdzić, czy testy to wyłapią) — Stryker nie działa jeszcze z Vitest 5. Wrócić, gdy zacznie go obsługiwać. Źródło: `context/foundation/test-plan.md` §6.6.
+
+### Do przemyślenia
+
+- **Brak limitu czasu na zapytania do Auth** — przy zatrzymanym lokalnym Auth komunikat „Chwilowo niedostępne” pojawił się dopiero po 60 s; na produkcji niesprawdzone. Wrócić po pierwszej awarii Auth albo przy następnej pracy nad logowaniem. Źródło: niewiadoma S-19.
+- **Brak śledzenia błędów** — włączone jest tylko observability Workers, więc o błędzie na produkcji dowiadujemy się od użytkownika albo z samodzielnie przejrzanych logów. Wrócić, gdy z aplikacji zaczną korzystać osoby poza autorem albo pojawi się błąd, którego nie da się odtworzyć. Źródło: `## Baseline`.
+- **Wymuszoną zmianę hasła da się obejść** — znacznik `password_change_required` użytkownik może sam wyczyścić kluczem publicznym; świadomie przyjęte przy S-18. Wrócić, gdyby wymuszenie miało być gwarancją, np. po wycieku haseł. Źródło: `src/AGENTS.md`.
+
 ## Milestone History
 
 - **M-1: Pierwsze sprawdzenie leku w aptece** (`first-pharmacy-check`) — opened 2026-09-29, closed 2026-11-25. Wszystkie pozycje (F-01, S-01…S-18) są `done`; S-16, S-17 i S-18 powstały już po zaplanowaniu M-1 i zostały domknięte razem z nim. Wyniki: sekcja `## Done` poniżej; pełna roadmapa M-1 (grafy zależności, ryzyka i niewiadome każdej pozycji): `context/foundation/archive/2026-11-25-roadmap-first-pharmacy-check.md`.
