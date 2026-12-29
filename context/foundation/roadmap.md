@@ -43,12 +43,13 @@ Domowa apteczka w gospodarstwie z trójką dzieci jest szufladą, której zawart
 
 ## At a glance
 
-| ID   | Change ID                | Outcome (user can …)                                                                                 | Prerequisites | PRD refs                                         | Status   |
-| ---- | ------------------------ | ---------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------ | -------- |
-| S-19 | password-reset           | odzyskać konto po zapomnieniu hasła przez link w e-mailu i ustawić nowe hasło zgodne z regułą z S-18 | —             | MS-01, FR-013, Access Control, Open Question 6   | done     |
-| S-21 | off-registry-items       | dodać do apteczki rzecz spoza rejestru (ręcznie lub z CSV) i widzieć ją na liście z oznaczeniem      | —             | MS-03, FR-003, FR-005, FR-009, FR-011, Non-Goals | ready    |
-| S-22 | off-registry-suggestions | dostać wcześniej wpisaną pozycję spoza rejestru jako podpowiedź, z wielkością opakowania             | S-21          | MS-04                                            | proposed |
-| S-20 | account-deletion         | usunąć swoje konto razem z apteczką po ponownym podaniu hasła                                        | —             | MS-02, Access Control, Open Question 6           | ready    |
+| ID   | Change ID                | Outcome (user can …)                                                                                                                    | Prerequisites | PRD refs                                         | Status   |
+| ---- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------ | -------- |
+| S-19 | password-reset           | odzyskać konto po zapomnieniu hasła przez link w e-mailu i ustawić nowe hasło zgodne z regułą z S-18                                    | —             | MS-01, FR-013, Access Control, Open Question 6   | done     |
+| S-21 | off-registry-items       | dodać do apteczki rzecz spoza rejestru (ręcznie lub z CSV) i widzieć ją na liście z oznaczeniem                                         | —             | MS-03, FR-003, FR-005, FR-009, FR-011, Non-Goals | ready    |
+| S-22 | off-registry-suggestions | dostać wcześniej wpisaną pozycję spoza rejestru jako podpowiedź, z wielkością opakowania                                                | S-21          | MS-04                                            | proposed |
+| S-20 | account-deletion         | usunąć swoje konto razem z apteczką po ponownym podaniu hasła                                                                           | —             | MS-02, Access Control, Open Question 6           | ready    |
+| S-23 | registry-import-relay    | rejestr znów odświeża się sam z GitHuba (eksport RPL przechodzi przez pośrednika w Cloudflare), teraz co drugi dzień zamiast codziennie | —             | NFR (świeżość rejestru)                          | done     |
 
 ## Streams
 
@@ -59,6 +60,7 @@ Pomoc w nawigacji — grupuje pozycje, które dzielą łańcuch Prerequisites. W
 | A      | Odzyskanie konta     | `S-19`          | Gwiazda przewodnia M-2, pierwsza w kolejności; zaczyna od wbudowanej poczty Supabase, wybór własnego SMTP to niewiadoma bez blokady. |
 | C      | Cała szafka          | `S-21` → `S-22` | Po S-19 (decyzja autora o kolejności, nie zależność techniczna).                                                                     |
 | B      | Odejście z aplikacji | `S-20`          | Niezależny technicznie od A i C; proponowany jako ostatni.                                                                           |
+| D      | Utrzymanie           | `S-23`          | Naprawa poza zakresem M-2: import padał od 2026-12-24.                                                                               |
 
 ## Baseline
 
@@ -146,6 +148,19 @@ Brak. Zmiana `kit_items` pod pozycje spoza rejestru należy do S-21. Własny SMT
 - **Risk:** Operacja nieodwracalna na danych o zdrowiu, więc błąd w sprawdzeniu właściciela lub w kaskadzie jest kosztowny: musi usuwać tylko konto z sesji (nigdy identyfikator z żądania), a test `kit-access` musi pozostać prawdziwy. Pierwsze miejsce w aplikacji, które wymaga uprawnień administracyjnych Supabase. Stoi po S-19, bo usunięcie konta ma sens dopiero wtedy, gdy konto da się odzyskać; nie blokuje go jednak formalnie.
 - **Status:** ready
 
+### S-23: Import rejestru przez pośrednika, co drugi dzień
+
+- **Outcome:** rejestr znów odświeża się sam z GitHuba (eksport RPL przechodzi przez pośrednika w Cloudflare), teraz co drugi dzień zamiast codziennie.
+- **Change ID:** registry-import-relay
+- **PRD refs:** NFR (dane rejestru nie starsze niż 7 dni)
+- **Prerequisites:** —
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:**
+  - Przyczyna HTTP 500 dla runnerów GitHuba to najpewniej zapora RPL blokująca część adresów (z workera we Frankfurcie przychodziła strona „Strona została zablokowana”, z Warszawy 200); może z czasem zablokować też Warszawę. — Owner: autor. Block: no.
+- **Risk:** Worker `mamlek-rpl-relay` (`workers/rpl-relay/`) nie wdraża się z CI; po zmianie trzeba go wdrożyć ręcznie. Naprawa poza M-2, bez folderu zmiany: PR #120 (pośrednik) i #121 (harmonogram).
+- **Status:** done
+
 ## Backlog Handoff
 
 | Roadmap ID | Change ID                | Suggested issue title                             | Ready for `/10x-plan` | Notes                                                         |
@@ -154,6 +169,7 @@ Brak. Zmiana `kit_items` pod pozycje spoza rejestru należy do S-21. Własny SMT
 | S-21       | off-registry-items       | Pozycje spoza rejestru w apteczce                 | yes                   | MS-03; po S-19; zdjąć z Non-Goals PRD                         |
 | S-22       | off-registry-suggestions | Podpowiedzi z raz dodanych pozycji spoza rejestru | no                    | MS-04; czeka na S-21                                          |
 | S-20       | account-deletion         | Usunięcie konta razem z apteczką                  | yes                   | MS-02; niewiadoma: mechanizm usunięcia (uprawnienia admina)   |
+| S-23       | registry-import-relay    | Import rejestru przez pośrednika, co drugi dzień  | no                    | Zrobione 2026-12-29, PR #120 i #121                           |
 
 ## Open Roadmap Questions
 
@@ -194,6 +210,7 @@ Brak. Zmiana `kit_items` pod pozycje spoza rejestru należy do S-21. Własny SMT
 - **Pomiar ekranu importu z otwartym polem wyszukiwania** — Why parked: każde pole podpowiedzi tworzy własnego workera z własnym indeksem listy (ok. 2 MB), a na `/apteczka/import` działa obok workera dopasowań; nie ma pomiaru, czy to problem (w trybie ręcznego szukania jest zwykle jeden wiersz naraz). Najpierw zmierzyć ekran importu z otwartym polem (ręcznie albo rozszerzonym `npm run perf`), a współdzielenie workera rozważać dopiero, gdy pomiar pokaże problem. Źródło: audyt 2026-11-16, F13.
 - **Drobne uwagi z przeglądu S-18 (`password-policy`)** — Why parked: świadomie niezałatane przy zamykaniu S-18 (2026-11-25), żadna nie blokuje działania: (1) middleware odpowiada na zablokowany formularz kodem 403 z JSON-em zamiast przekierowaniem na `/konto/haslo`; (2) błąd `signOut({ scope: "others" })` po zmianie hasła jest tylko logowany, bez komunikatu dla użytkownika; (3) jeśli zdjęcie znacznika `password_change_required` się nie powiedzie, konto trafia na tę samą stronę przy kolejnym logowaniu; (4) limit 90 dni sesji liczony z `amr` zaczyna się od nowa po zmianie hasła. Do podjęcia, gdy któraś zacznie przeszkadzać użytkownikom. Źródło: przegląd kodu S-18.
 - **Logo i identyfikacja wizualna aplikacji** — Why parked: aplikacja nie ma jeszcze logo; maile resetu i zmiany hasła (S-19) używają tymczasowego, niezatwierdzonego: biały krzyżyk na zaokrąglonym kwadracie w kolorze `--primary` (`#007a78`) i napis „MamLek”, złożone z tabel HTML bez obrazków, w `supabase/templates/`. Przy pracy nad wyglądem strony i logo podmienić je też w obu szablonach i w panelu produkcyjnego projektu Supabase. Kiedyś, bez terminu.
+- **Własna domena i Resend jako nadawca e-maili** — Why parked: aplikacja nie ma domeny, a Resend bez zweryfikowanej domeny wysyła tylko na adres właściciela konta; dziś maile resetu idą przez SMTP Gmaila ustawiony ręcznie w panelu Supabase (decyzja autora, S-19). Wrócić, gdy pojawi się domena. Kiedyś, bez terminu.
 
 ## Milestone History
 
@@ -221,3 +238,4 @@ Brak. Zmiana `kit_items` pod pozycje spoza rejestru należy do S-21. Własny SMT
 - **S-17: użytkownik klika substancję czynną leku — w karcie wybranego leku na `/szukaj`, na liście apteczki i przy wyniku sprawdzenia — i od razu widzi na `/szukaj` leki z tą substancją; z tej listy wybiera lek, widzi jego kartę i wynik sprawdzenia, a przyciskiem „Dodaj do apteczki” przechodzi do formularza dodawania z tym lekiem już wybranym.** — Archived 2026-11-24 → `context/archive/2026-11-19-substance-medicine-links/`. Lesson: —.
 - **S-18: użytkownik zakłada konto z hasłem o co najmniej 12 znakach, spoza listy popularnych haseł i innym niż adres e-mail (bez wymogów składu, zgodnie z NIST SP 800-63B-4 i OWASP ASVS 5.0), a na istniejącym koncie z hasłem słabszym od tej reguły po zalogowaniu musi ustawić nowe hasło, zanim wejdzie do aplikacji; hasło może też zmienić sam, a sesja wygasa po 30 dniach bez użycia i 90 dniach od zalogowania; formularz po polsku mówi, dlaczego hasło odrzucono.** — Archived 2026-11-25 → `context/archive/2026-11-24-password-policy/`. Lesson: —.
 - **S-19: użytkownik, który zapomniał hasła, na ekranie logowania prosi o link na swój adres e-mail, z linku ustawia nowe hasło zgodne z regułą z S-18 (12 znaków, spoza listy popularnych, inne niż e-mail) i wchodzi do aplikacji; odpowiedź na prośbę jest taka sama dla adresu, który ma konto, i dla takiego, który go nie ma; wszystkie teksty po polsku.** — Archived 2026-12-29 → `context/archive/2026-11-26-password-reset/`. Lesson: —.
+- **S-23: rejestr znów odświeża się sam z GitHuba (eksport RPL przechodzi przez pośrednika w Cloudflare), teraz co drugi dzień zamiast codziennie.** — Done 2026-12-29 → PR #120, #121 (bez folderu zmiany). Lesson: —.
