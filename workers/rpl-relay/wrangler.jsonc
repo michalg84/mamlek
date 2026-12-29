@@ -1,0 +1,11 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "mamlek-rpl-relay",
+  "main": "index.ts",
+  "compatibility_date": "2026-05-08",
+  "workers_dev": true,
+  // The RPL firewall answers some Cloudflare data centers with a block page (HTTP 500 from Frankfurt, 200 from
+  // Warsaw), and a GitHub runner would enter Cloudflare in the US, so pin execution to Warsaw.
+  "placement": { "region": "gcp:europe-central2" },
+  "observability": { "enabled": true },
+}
