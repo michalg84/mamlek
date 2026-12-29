@@ -4,11 +4,15 @@
  */
 import type { AuthErrorCode } from "@/lib/auth-errors";
 
+// A wrong `SUPABASE_KEY` (401) or a gateway that could not pass the request on: nothing was sent, whatever the address.
+// 500, 504 and 524 stay neutral, because the auth server may have got as far as sending the mail.
+const NOT_ACCEPTED_STATUSES = new Set([401, 502, 503, 520, 521, 522, 523, 525, 526, 527, 528, 529, 530]);
+
 /**
  * The error code the request for a reset link answers with, `null` for the neutral answer ("if the account exists, the
- * mail is on its way"). Only two failures say nothing about the address, so only they are shown: the auth server could
- * not be reached, or this client sent too many requests. Everything else, the e-mail rate limit and a failed send
- * included, can happen for an existing account only and would reveal that it exists.
+ * mail is on its way"). Only failures that say nothing about the address are shown: the request never got through (no
+ * answer, a gateway failure or a refused key), or this client sent too many requests. Everything else, the e-mail rate
+ * limit and a failed send included, can happen for an existing account only and would reveal that it exists.
  */
 export function forgotPasswordErrorCode(error: { status?: number; code?: string } | null): AuthErrorCode | null {
   if (!error) {
@@ -18,7 +22,7 @@ export function forgotPasswordErrorCode(error: { status?: number; code?: string 
     return "over_request_rate_limit";
   }
   // `supabase-js` gives status 0 (or none) when no answer came back.
-  return error.status ? null : "unknown";
+  return !error.status || NOT_ACCEPTED_STATUSES.has(error.status) ? "unknown" : null;
 }
 
 /** The outcome of reading the recovery session. */

@@ -11,6 +11,10 @@ describe("forgotPasswordErrorCode", () => {
     expect(forgotPasswordErrorCode({})).toBe("unknown");
   });
 
+  it.each([401, 502, 503, 520, 530])("reports a request that was never passed on (%i)", (status) => {
+    expect(forgotPasswordErrorCode({ status })).toBe("unknown");
+  });
+
   it("reports the request limit, which does not depend on the account", () => {
     expect(forgotPasswordErrorCode({ status: 429, code: "over_request_rate_limit" })).toBe("over_request_rate_limit");
   });
@@ -19,8 +23,8 @@ describe("forgotPasswordErrorCode", () => {
     ["the e-mail limit", { status: 429, code: "over_email_send_rate_limit" }],
     ["a 429 without a code", { status: 429 }],
     ["a failed send", { status: 500, code: "unexpected_failure" }],
-    ["an unavailable server", { status: 503 }],
     ["a gateway timeout", { status: 504 }],
+    ["a timeout behind the proxy", { status: 524 }],
     ["a refused request", { status: 400, code: "validation_failed" }],
     ["an unknown address", { status: 404, code: "user_not_found" }],
   ])("stays neutral on %s", (_label, error) => {

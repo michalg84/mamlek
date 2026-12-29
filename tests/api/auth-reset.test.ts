@@ -133,6 +133,8 @@ describe("password reset", () => {
       expect(reply.setCookies).toEqual([]);
     }
     await waitForMail(email, RESET_SUBJECT);
+    // One mail only: the second request really was refused by the limit.
+    expect((await mailsTo(email)).filter((mail) => mail.subject === RESET_SUBJECT)).toHaveLength(1);
     expect(await mailsTo(nobody)).toEqual([]);
   });
 
